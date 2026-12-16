@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Warnings') }}{% endblock %}
+{% block content %}
+<h1>{{ _('My warnings') }}</h1>
+{% if rows %}
+<div class="table-wrap"><table>
+  <tr><th>{{ _('When') }}</th><th>{{ _('From') }}</th><th>{{ _('Reason') }}</th></tr>
+  {% for w in rows %}<tr><td>{{ w['created_at'] }}</td><td>{{ w['issuer'] }}</td><td>{{ w['reason'] }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="card empty">{{ _('You have no warnings. Keep it up!') }}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, fields_form with context %}
+{% block title %}{{ loc(p, 'name', 'name_ar') }}{% endblock %}
+{% block content %}
+<div class="two">
+  <div class="detail-img">{% if p['image_url'] %}<img src="{{ p['image_url'] }}" alt="{{ loc(p, 'name', 'name_ar') }}">{% else %}{{ p['name'][:1] }}{% endif %}</div>
+  <div>
+    {% if cat %}<span class="kicker">{{ loc(cat, 'name_en', 'name_ar') }}</span>{% endif %}
+    <h1>{{ loc(p, 'name', 'name_ar') }}</h1>
+    <p class="price" style="font-size:1.6rem;margin:0 0 12px">{{ p['price']|money }} {{ currency }}</p>
+    <p style="white-space:pre-wrap">{{ loc(p, 'description', 'description_ar') }}</p>
+    {% if p['kind']=='service' %}
+      {% if me %}
+      <form method="post" action="{{ url_for('direct_order', pid=p['id']) }}" class="card">{{ csrf() }}
+        <b>{{ _('Order this now') }}</b>
+        <p class="muted small" style="margin:4px 0 0">{{ _('We will contact you on Discord, so make sure your username is right.') }}</p>
+        {{ fields_form(fields) }}
+        <p style="margin-bottom:0"><button class="btn">{{ _('Place order') }}</button></p>
+      </form>
+      {% else %}<div class="card">{{ _('Please') }} <a href="{{ url_for('login', next=request.path) }}">{{ _('log in') }}</a> {{ _('or') }} <a href="{{ url_for('register') }}">{{ _('create an account') }}</a> {{ _('to order this.') }}</div>{% endif %}
+    {% elif p['stock'] > 0 %}
+      <p class="muted small">{{ p['stock'] }} {{ _('in stock') }}</p>
+      <form method="post" action="{{ url_for('cart_add', pid=p['id']) }}" class="row">{{ csrf() }}
+        <input type="number" name="qty" value="1" min="1" max="{{ p['stock'] }}" style="width:92px" aria-label="{{ _('Quantity') }}">
+        <button class="btn">{{ _('Add to cart') }}</button>
+      </form>
+    {% else %}<span class="tag bad">{{ _('This item is sold out') }}</span>{% endif %}
+  </div>
+</div>
+{% endblock %}

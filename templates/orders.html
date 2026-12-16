@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import status_tag with context %}
+{% block title %}{{ _('My orders') }}{% endblock %}
+{% block content %}
+<h1>{{ _('My orders') }}</h1>
+{% if orders %}
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Order') }}</th><th>{{ _('Date') }}</th><th>{{ _('Total') }}</th><th>{{ _('Status') }}</th><th></th></tr>
+  {% for o in orders %}<tr><td>#{{ o['id'] }}</td><td>{{ o['created_at'] }}</td><td>{{ o['total']|money }} {{ currency }}</td><td>{{ status_tag(o['status']) }}</td>
+  <td><a href="{{ url_for('order_detail', oid=o['id']) }}">{{ _('Track order') }}</a></td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="card empty">{{ _('You have no orders yet.') }} <a href="{{ url_for('index') }}#store">{{ _('Start shopping') }}</a></div>{% endif %}
+{% endblock %}

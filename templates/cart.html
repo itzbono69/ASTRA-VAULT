@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, fields_form with context %}
+{% block title %}{{ _('Cart') }}{% endblock %}
+{% block content %}
+<h1>{{ _('Your cart') }}</h1>
+{% if lines %}
+<form method="post" action="{{ url_for('cart_update') }}">{{ csrf() }}
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Item') }}</th><th>{{ _('Price') }}</th><th>{{ _('Qty') }}</th><th>{{ _('Total') }}</th><th></th></tr>
+  {% for l in lines %}
+  <tr><td><a href="{{ url_for('product', pid=l.id) }}">{{ l.name }}</a></td><td>{{ l.price|money }}</td>
+    <td><input type="number" name="qty_{{ l.id }}" value="{{ l.qty }}" min="1" max="{{ l.stock }}" aria-label="{{ _('Quantity') }}"></td>
+    <td>{{ l.line|money }}</td><td><button class="btn ghost sm" formaction="{{ url_for('cart_remove', pid=l.id) }}">{{ _('Remove') }}</button></td></tr>
+  {% endfor %}
+</table></div>
+<div class="row spread" style="margin:14px 0"><button class="btn ghost">{{ _('Update quantities') }}</button><b style="font-size:1.15rem">{{ _('Total') }}: <span class="price">{{ total|money }} {{ currency }}</span></b></div>
+</form>
+<h2>{{ _('Your details') }}</h2>
+{% if me %}
+<form method="post" action="{{ url_for('checkout') }}" class="card narrow" style="margin:0">{{ csrf() }}
+  {{ fields_form(fields) }}
+  <p class="muted small">{{ _('We confirm the order and payment details with you on Discord.') }}</p>
+  <button class="btn">{{ _('Place order') }}</button>
+</form>
+{% else %}<div class="card">{{ _('Please log in to place your order.') }} <a href="{{ url_for('login', next='/cart') }}">{{ _('Log in') }}</a> {{ _('or') }} <a href="{{ url_for('register') }}">{{ _('create an account') }}</a> — {{ _('your cart will be kept.') }}</div>{% endif %}
+{% else %}<div class="card empty">{{ _('Your cart is empty.') }} <a href="{{ url_for('index') }}#store">{{ _('Keep shopping') }}</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, status_tag with context %}
+{% block title %}{{ _('Order') }} #{{ o['id'] }}{% endblock %}
+{% block content %}
+<div class="row spread"><h1>{{ _('Order') }} #{{ o['id'] }} {{ status_tag(o['status']) }}</h1><a href="{{ url_for('my_orders') }}">{{ _('All my orders') }}</a></div>
+<div class="card">{% include "_timeline.html" %}</div>
+<h2>{{ _('Items') }}</h2>
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Item') }}</th><th>{{ _('Price') }}</th><th>{{ _('Qty') }}</th><th>{{ _('Total') }}</th></tr>
+  {% for it in items %}<tr><td>{{ it['product_name'] }}</td><td>{{ it['unit_price']|money }}</td><td>{{ it['qty'] }}</td><td>{{ (it['unit_price']*it['qty'])|money }}</td></tr>{% endfor %}
+  <tr><td colspan="3"><b>{{ _('Total') }}</b></td><td><b class="price">{{ o['total']|money }} {{ currency }}</b></td></tr>
+</table></div>
+<h2>{{ _('Your details') }}</h2>
+<div class="card">{% for d in o|details %}<div><span class="muted">{{ d['label_ar'] if lang=='ar' else d['label_en'] }}:</span> <b>{{ d['value'] }}</b></div>{% endfor %}</div>
+<div class="row" style="margin-top:18px">
+  <a class="btn ghost" href="{{ url_for('ticket_new', order=o['id']) }}">{{ _('Open a ticket about this order') }}</a>
+  {% if o['status'] in ('cancelled', 'delivered') %}<form class="inline" method="post" action="{{ url_for('order_reorder', oid=o['id']) }}">{{ csrf() }}<button class="btn">{{ _('Order this again') }}</button></form>{% endif %}
+  {% if o['status'] == 'pending' %}<form class="inline" method="post" action="{{ url_for('order_cancel', oid=o['id']) }}" onsubmit="return confirm('{{ _('Cancel this order?') }}')">{{ csrf() }}<button class="btn danger">{{ _('Cancel order') }}</button></form>{% endif %}
+</div>
+{% endblock %}

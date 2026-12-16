@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Categories') }}{% endblock %}
+{% block content %}
+{{ admin_nav('categories') }}
+<h1>{{ _('Categories') }}</h1>
+<form method="post" class="card row" style="margin-bottom:18px">{{ csrf() }}
+  <input name="name_en" placeholder="{{ _('Name (English)') }}" maxlength="60" required style="flex:1;min-width:160px">
+  <input name="name_ar" placeholder="{{ _('Name (Arabic)') }}" maxlength="60" dir="rtl" style="flex:1;min-width:160px">
+  <button class="btn">{{ _('Add category') }}</button>
+</form>
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Name (English)') }}</th><th>{{ _('Name (Arabic)') }}</th><th>{{ _('Order') }}</th><th>{{ _('Listings') }}</th><th>{{ _('Visible') }}</th><th></th></tr>
+  {% for c in rows %}<tr>
+  <td><form id="c{{ c['id'] }}" method="post" action="{{ url_for('category_save', cid=c['id']) }}">{{ csrf() }}</form>
+    <input form="c{{ c['id'] }}" name="name_en" value="{{ c['name_en'] }}" maxlength="60" required></td>
+  <td><input form="c{{ c['id'] }}" name="name_ar" value="{{ c['name_ar'] }}" maxlength="60" dir="rtl"></td>
+  <td><input form="c{{ c['id'] }}" name="sort" type="number" value="{{ c['sort'] }}"></td><td>{{ c['n'] }}</td>
+  <td><input form="c{{ c['id'] }}" type="checkbox" name="active" {{ 'checked' if c['active'] }}></td>
+  <td class="row"><button form="c{{ c['id'] }}" class="btn sm">{{ _('Save') }}</button>
+  <button form="c{{ c['id'] }}" class="btn danger sm" formaction="{{ url_for('category_delete', cid=c['id']) }}" onclick="return confirm('{{ _('Delete this category?') }}')">{{ _('Delete') }}</button></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

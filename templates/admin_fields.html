@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Customer info') }}{% endblock %}
+{% block content %}
+{{ admin_nav('fields') }}
+<h1>{{ _('Info required from customers') }}</h1>
+<p class="muted">{{ _('These fields are asked when a customer places an order. The Discord username is always required.') }}</p>
+<form method="post" class="card row" style="margin-bottom:18px">{{ csrf() }}
+  <input name="label_en" placeholder="{{ _('Field name (English)') }}" maxlength="80" required style="flex:1;min-width:150px">
+  <input name="label_ar" placeholder="{{ _('Field name (Arabic)') }}" maxlength="80" dir="rtl" style="flex:1;min-width:150px">
+  <select name="input" style="width:auto"><option value="text">{{ _('Short text') }}</option><option value="textarea">{{ _('Long text') }}</option></select>
+  <label class="check" style="margin:0"><input type="checkbox" name="required" checked> {{ _('Required') }}</label>
+  <button class="btn">{{ _('Add field') }}</button>
+</form>
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Name (English)') }}</th><th>{{ _('Name (Arabic)') }}</th><th>{{ _('Type') }}</th><th>{{ _('Required') }}</th><th>{{ _('Shown') }}</th><th>{{ _('Order') }}</th><th></th></tr>
+  {% for f in rows %}{% set fm = 'f' ~ f['id'] %}<tr>
+  <td><form id="{{ fm }}" method="post" action="{{ url_for('field_save', fid=f['id']) }}">{{ csrf() }}</form>
+    <input form="{{ fm }}" name="label_en" value="{{ f['label_en'] }}" maxlength="80" required></td>
+  <td><input form="{{ fm }}" name="label_ar" value="{{ f['label_ar'] }}" maxlength="80" dir="rtl"></td>
+  <td><select form="{{ fm }}" name="input"><option value="text" {{ 'selected' if f['input']=='text' }}>{{ _('Short text') }}</option><option value="textarea" {{ 'selected' if f['input']=='textarea' }}>{{ _('Long text') }}</option></select></td>
+  <td><input form="{{ fm }}" type="checkbox" name="required" {{ 'checked' if f['required'] }} {{ 'disabled' if f['locked'] }}></td>
+  <td><input form="{{ fm }}" type="checkbox" name="enabled" {{ 'checked' if f['enabled'] }} {{ 'disabled' if f['locked'] }}></td>
+  <td><input form="{{ fm }}" name="sort" type="number" value="{{ f['sort'] }}"></td>
+  <td class="row"><button form="{{ fm }}" class="btn sm">{{ _('Save') }}</button>
+  {% if not f['locked'] %}<button form="{{ fm }}" class="btn danger sm" formaction="{{ url_for('field_delete', fid=f['id']) }}" onclick="return confirm('{{ _('Delete this field?') }}')">{{ _('Delete') }}</button>{% else %}<span class="tag">{{ _('Required by the store') }}</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block title %}{{ _('New ticket') }}{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{{ csrf() }}
+  <h1>{{ _('New ticket') }}</h1>
+  <label for="subject">{{ _('Subject') }}</label><input id="subject" name="subject" maxlength="150" required value="{{ request.form.get('subject','') }}">
+  <label for="order_id">{{ _('Related order (optional)') }}</label>
+  <select id="order_id" name="order_id"><option value="">— {{ _('None') }} —</option>
+    {% for o in orders %}<option value="{{ o['id'] }}" {{ 'selected' if (request.form.get('order_id', preset)|string) == (o['id']|string) }}>{{ _('Order') }} #{{ o['id'] }}</option>{% endfor %}</select>
+  <label for="body">{{ _('Details') }}</label><textarea id="body" name="body" required>{{ request.form.get('body','') }}</textarea>
+  <p><button class="btn">{{ _('Send ticket') }}</button></p>
+</form>
+{% endblock %}

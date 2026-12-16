@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Users') }}{% endblock %}
+{% block content %}
+{{ admin_nav('users') }}
+<div class="row spread"><h1>{{ _('Users') }}</h1>
+  <form class="search" method="get"><input name="q" value="{{ term }}" placeholder="{{ _('Name or email') }}" aria-label="{{ _('Search') }}"><button class="btn">{{ _('Search') }}</button></form></div>
+<div class="table-wrap"><table>
+  <tr><th>{{ _('User') }}</th><th>{{ _('Rank') }}</th><th>{{ _('Manage') }}</th><th></th></tr>
+  {% for r in rows %}{% set u = r.u %}
+  <tr><td>{{ u['name'] }}<div class="muted small">{{ u['email'] }}</div></td>
+  <td><span class="tag {{ 'manager' if r.rank==4 else ('' if r.rank==1 else 'warn') }}">{{ r.label }}</span>{% if u['banned'] %} <span class="tag bad">{{ _('Banned') }}</span>{% endif %}{% if r.warns %} <span class="tag bad">{{ r.warns|length }} {{ _('warning(s)') }}</span>{% endif %}</td>
+  <td>
+    {% if r.can_role or r.can_perms or r.can_ban or r.can_warn or r.warns %}
+    <details><summary>{{ _('Manage') }}</summary>
+      {% if r.can_role %}<form method="post" action="{{ url_for('user_role', uid=u['id']) }}" class="row" style="margin:8px 0">{{ csrf() }}
+        <select name="role" style="width:auto" aria-label="{{ _('Rank') }}">{% for k, lbl in role_opts %}<option value="{{ k }}" {{ 'selected' if k==r.role }}>{{ lbl }}</option>{% endfor %}</select><button class="btn sm">{{ _('Set rank') }}</button></form>{% endif %}
+      {% if r.can_perms %}<form method="post" action="{{ url_for('user_perms_save', uid=u['id']) }}" style="margin:8px 0">{{ csrf() }}
+        <b class="small">{{ _('Extra permissions') }}</b>
+        {% for k, lbl in editable %}<label class="check"><input type="checkbox" name="{{ k }}" {{ 'checked' if k in r.have }}> {{ lbl }}</label>{% endfor %}
+        <button class="btn sm">{{ _('Save permissions') }}</button></form>{% endif %}
+      {% if r.can_warn %}<form method="post" action="{{ url_for('user_warn', uid=u['id']) }}" style="margin:8px 0">{{ csrf() }}
+        <label for="w{{ u['id'] }}" style="margin-top:0">{{ _('Give a warning') }}</label><input id="w{{ u['id'] }}" name="reason" maxlength="300" placeholder="{{ _('Reason') }}" required>
+        <p style="margin:6px 0 0"><button class="btn pink sm">{{ _('Warn') }}</button></p></form>{% endif %}
+      {% if r.can_ban %}
+        {% if u['banned'] %}{% if u['ban_reason'] %}<div class="muted small">{{ _('Reason:') }} {{ u['ban_reason'] }}</div>{% endif %}
+          <form method="post" action="{{ url_for('user_ban', uid=u['id']) }}" style="margin:8px 0">{{ csrf() }}<input type="hidden" name="action" value="unban"><button class="btn ghost sm">{{ _('Unban') }}</button></form>
+        {% else %}<form method="post" action="{{ url_for('user_ban', uid=u['id']) }}" style="margin:8px 0" onsubmit="return confirm('{{ _('Ban this user? They will not be able to log in.') }}')">{{ csrf() }}
+          <input type="hidden" name="action" value="ban"><label for="b{{ u['id'] }}" style="margin-top:0">{{ _('Ban reason (optional)') }}</label><input id="b{{ u['id'] }}" name="reason" maxlength="200">
+          <p style="margin:6px 0 0"><button class="btn danger sm">{{ _('Ban user') }}</button></p></form>{% endif %}
+      {% endif %}
+      {% if r.warns %}<div style="margin-top:8px"><b class="small">{{ _('Warnings') }}</b>
+        {% for w in r.warns %}<div class="small muted" style="margin:4px 0">{{ w['created_at'] }} · {{ w['issuer'] }}: <span style="color:var(--ink)">{{ w['reason'] }}</span>
+          {% if my_rank >= 3 and (me['is_manager'] or w['issued_by']==me['id']) %}<form class="inline" method="post" action="{{ url_for('warning_delete', wid=w['id']) }}">{{ csrf() }}<button class="btn ghost sm">{{ _('Remove') }}</button></form>{% endif %}</div>{% endfor %}</div>{% endif %}
+    </details>{% else %}<span class="muted small">—</span>{% endif %}
+  </td>
+  <td><a href="{{ url_for('admin_message', uid=u['id']) }}">{{ _('Message') }}</a></td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

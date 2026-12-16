@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ _(title) }}{% endblock %}
+{% block content %}
+<div class="card empty narrow">
+  <div class="kicker">{{ code }}</div>
+  <h1 class="glow" style="margin-top:10px">{{ _(title) }}</h1>
+  <p>{{ _(text) }}</p>
+  <a class="btn" href="{{ url_for('index') }}">{{ _('Back to the store') }}</a>
+</div>
+{% endblock %}

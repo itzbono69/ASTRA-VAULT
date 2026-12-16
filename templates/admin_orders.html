@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, status_tag with context %}
+{% block title %}{{ _('Orders') }}{% endblock %}
+{% block content %}
+{{ admin_nav('orders') }}
+<h1>{{ _('Orders') }}</h1>
+<div class="subnav"><a class="{{ 'on' if not flt }}" href="{{ url_for('admin_orders') }}">{{ _('All') }}</a>
+  {% for k, v in STATUSES %}<a class="{{ 'on' if flt==k }}" href="{{ url_for('admin_orders', status=k) }}">{{ v }}</a>{% endfor %}</div>
+{% if orders %}<div class="table-wrap"><table>
+  <tr><th>#</th><th>{{ _('Customer') }}</th><th>Discord</th><th>{{ _('Total') }}</th><th>{{ _('Status') }}</th><th>{{ _('Date') }}</th></tr>
+  {% for o in orders %}<tr><td><a href="{{ url_for('admin_order', oid=o['id']) }}">#{{ o['id'] }}</a></td><td>{{ o['customer'] }}</td><td>{{ o['discord'] }}</td><td>{{ o['total']|money }}</td><td>{{ status_tag(o['status']) }}</td><td>{{ o['created_at'] }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="card empty">{{ _('No orders with this status.') }}</div>{% endif %}
+{% endblock %}

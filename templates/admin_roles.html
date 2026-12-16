@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Ranks') }}{% endblock %}
+{% block content %}
+{{ admin_nav('roles') }}
+<h1>{{ _('Custom ranks') }}</h1>
+<p class="muted">{{ _('Create ranks with exactly the permissions you choose, then assign them to people from the Users page.') }}</p>
+<div class="two">
+  <form method="post" action="{{ url_for('role_save', rid=edit['id']) if edit else url_for('admin_roles') }}" class="card">{{ csrf() }}
+    <h2 style="margin-top:0">{{ _('Edit rank') if edit else _('New rank') }}</h2>
+    <label for="name_en" style="margin-top:0">{{ _('Name (English)') }}</label><input id="name_en" name="name_en" maxlength="50" required value="{{ edit['name_en'] if edit else '' }}">
+    <label for="name_ar">{{ _('Name (Arabic)') }}</label><input id="name_ar" name="name_ar" maxlength="50" dir="rtl" value="{{ edit['name_ar'] if edit else '' }}">
+    <label>{{ _('Permissions') }}</label>
+    {% for k, lbl in PERMS %}<label class="check"><input type="checkbox" name="{{ k }}" {{ 'checked' if k in edit_perms }}> {{ lbl }}</label>{% endfor %}
+    <p><button class="btn">{{ _('Save rank') }}</button>{% if edit %} <a href="{{ url_for('admin_roles') }}">{{ _('Cancel') }}</a>{% endif %}</p>
+  </form>
+  <div>
+    {% if rows %}<div class="table-wrap"><table>
+      <tr><th>{{ _('Rank') }}</th><th>{{ _('Members') }}</th><th></th></tr>
+      {% for r in rows %}<tr><td><b>{{ loc(r,'name_en','name_ar') }}</b><div class="muted small">{{ r['perms'].replace(',', ', ') or '—' }}</div></td><td>{{ r['members'] }}</td>
+      <td class="row"><a class="btn ghost sm" href="{{ url_for('admin_roles', edit=r['id']) }}">{{ _('Edit') }}</a>
+        <form class="inline" method="post" action="{{ url_for('role_delete', rid=r['id']) }}" onsubmit="return confirm('{{ _('Delete this rank? Its members become customers again.') }}')">{{ csrf() }}<button class="btn danger sm">{{ _('Delete') }}</button></form></td></tr>{% endfor %}
+    </table></div>{% else %}<div class="card empty">{{ _('No custom ranks yet.') }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

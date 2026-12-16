@@ -1,0 +1,22 @@
+# Optional: only needed if you deploy from the command line (wasmer deploy).
+# If you import the repo from GitHub on wasmer.io, tick "Enable Database" (MySQL) there instead.
+kind: wasmer.io/App.v0
+name: astra-vault                # must be unique on Wasmer
+owner: YOUR_WASMER_USERNAME     # your Wasmer username or namespace
+package: .
+
+capabilities:
+  database:
+    engine: mysql               # Wasmer injects DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+
+locality:
+  regions:
+    - fr-roub1                  # the only region that currently offers databases (apps with a database need exactly one region)
+
+env:
+  PIXEL_DB_ENGINE: mysql        # fail loudly instead of silently using a temporary SQLite file
+  PIXEL_BEHIND_PROXY: "1"
+  PIXEL_CURRENCY: EGP
+  # PIXEL_DIAGNOSTICS: "1"      # temporarily: opens /_diag with a connection report. Remove it afterwards.
+  # Set these as secrets in the Wasmer dashboard (do NOT commit real values):
+  #   PIXEL_ADMIN_EMAIL, PIXEL_ADMIN_PASSWORD, PIXEL_SECRET_KEY

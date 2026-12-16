@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Edit listing') if p else _('New listing') }}{% endblock %}
+{% block content %}
+{{ admin_nav('products') }}
+{% set f = request.form if request.method=='POST' else (p|todict) %}
+{% set kind = p['kind'] if p else (request.form.get('kind','product')) %}
+<form method="post" enctype="multipart/form-data" class="card narrow">{{ csrf() }}
+  <h1>{{ _('Edit listing') if p else _('New listing') }}</h1>
+  <label for="kind">{{ _('Type') }}</label>
+  <select id="kind" name="kind" {{ 'disabled' if p }}>
+    <option value="product" {{ 'selected' if kind!='service' }}>{{ _('Limited stock (goes through the cart)') }}</option>
+    <option value="service" {{ 'selected' if kind=='service' }}>{{ _('Unlimited (ordered directly from its page)') }}</option>
+  </select>
+  <label for="category_id">{{ _('Category') }}</label>
+  <select id="category_id" name="category_id" required>{% for c in cats %}<option value="{{ c['id'] }}" {{ 'selected' if (f.get('category_id')|string)==(c['id']|string) }}>{{ loc(c,'name_en','name_ar') }}{{ '' if c['active'] else ' (' ~ _('Hidden') ~ ')' }}</option>{% endfor %}</select>
+  <label for="name">{{ _('Name') }} (EN)</label><input id="name" name="name" required value="{{ f.get('name','') }}">
+  <label for="name_ar">{{ _('Name') }} (AR, {{ _('optional') }})</label><input id="name_ar" name="name_ar" dir="rtl" value="{{ f.get('name_ar','') }}">
+  <label for="description">{{ _('Description') }} (EN)</label><textarea id="description" name="description">{{ f.get('description','') }}</textarea>
+  <label for="description_ar">{{ _('Description') }} (AR, {{ _('optional') }})</label><textarea id="description_ar" name="description_ar" dir="rtl">{{ f.get('description_ar','') }}</textarea>
+  <div class="two">
+    <div><label for="price">{{ _('Price') }} ({{ currency }})</label>
+      <input id="price" name="price" type="number" step="0.01" min="0" {% if p and not can('prices') %}disabled{% else %}required{% endif %} value="{{ f.get('price','') }}">
+      {% if p and not can('prices') %}<span class="muted small">{{ _('Only the Vault Master can change prices.') }}</span>{% endif %}</div>
+    <div id="stock-box"><label for="stock">{{ _('Stock') }}</label><input id="stock" name="stock" type="number" min="0" value="{{ f.get('stock','') }}"></div>
+  </div>
+  {% if p and p['image_url'] %}<div class="thumb" style="max-width:200px;margin-top:14px"><img src="{{ p['image_url'] }}" alt=""></div>
+  <label class="check"><input type="checkbox" name="remove_image"> {{ _('Remove current image') }}</label>{% endif %}
+  <label for="image_file">{{ _('Image') }} (png, jpg, gif, webp — 5 MB)</label>
+  <input id="image_file" name="image_file" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+  <label for="image_url">{{ _('Or an image URL') }}</label><input id="image_url" name="image_url" placeholder="https://..." value="{{ f.get('image_url','') }}">
+  <label class="check"><input type="checkbox" name="active" {{ 'checked' if (request.method!='POST' and (not p or p['active'])) or (request.method=='POST' and request.form.get('active')) }}> {{ _('Visible in the store') }}</label>
+  <p><button class="btn">{{ _('Save') }}</button> <a href="{{ url_for('admin_products') }}">{{ _('Cancel') }}</a></p>
+</form>
+<script>(function(){var k=document.getElementById('kind'),b=document.getElementById('stock-box'),i=document.getElementById('stock');
+function u(){var s=k.value==='service';b.style.display=s?'none':'';i.required=!s}k.addEventListener('change',u);u();})();</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Message') }} {{ u['name'] }}{% endblock %}
+{% block content %}
+{{ admin_nav('users') }}
+<form method="post" class="card narrow">{{ csrf() }}
+  <h1>{{ _('Message to') }} {{ u['name'] }}</h1>
+  <p class="muted small">{{ _('It will appear under My tickets for the customer, and they can reply.') }}</p>
+  <label for="subject">{{ _('Subject') }}</label><input id="subject" name="subject" maxlength="150" required>
+  <label for="body">{{ _('Message') }}</label><textarea id="body" name="body" required></textarea>
+  <p><button class="btn">{{ _('Send') }}</button> <a href="{{ url_for('admin_users') }}">{{ _('Cancel') }}</a></p>
+</form>
+{% endblock %}

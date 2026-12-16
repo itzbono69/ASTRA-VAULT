@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block title %}{{ _('Sign up') }}{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{{ csrf() }}
+  <h1>{{ _('Create an account') }}</h1>
+  <label for="name">{{ _('Name') }}</label><input id="name" name="name" required value="{{ request.form.get('name','') }}">
+  <label for="email">{{ _('Email') }}</label><input id="email" type="email" name="email" required value="{{ request.form.get('email','') }}">
+  <label for="password">{{ _('Password (at least 8 characters)') }}</label><input id="password" type="password" name="password" minlength="8" required>
+  <label for="confirm">{{ _('Confirm password') }}</label><input id="confirm" type="password" name="confirm" minlength="8" required>
+  <p><button class="btn">{{ _('Create account') }}</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Support tickets') }}<script>document.querySelectorAll('form[data-confirm]').forEach(function(f){f.addEventListener('submit',function(e){if(!confirm(f.getAttribute('data-confirm')))e.preventDefault();});});</script>
+{% endblock %}
+{% block content %}
+{{ admin_nav('tickets') }}
+<h1>{{ _('Customer tickets') }}</h1>
+<div class="subnav">
+  <a class="{{ 'on' if flt=='open' }}" href="?status=open">{{ _('Open') }}</a>
+  <a class="{{ 'on' if flt=='closed' }}" href="?status=closed">{{ _('Closed') }}</a>
+  <a class="{{ 'on' if flt=='all' }}" href="?status=all">{{ _('All') }}</a>
+</div>
+{% if tickets %}
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>{{ _('Subject') }}</th><th>{{ _('Customer') }}</th><th>{{ _('Last update') }}</th><th>{{ _('Status') }}</th>{% if my_rank >= 3 %}<th></th>{% endif %}</tr>
+  {% for t in tickets %}<tr><td>{{ t['id'] }}</td>
+  <td><a href="{{ url_for('ticket_view', tid=t['id']) }}">{{ t['subject'] }}</a>{% if t['status']=='open' and t['last_sender']==t['user_id'] %} <span class="tag bad">{{ _('Needs reply') }}</span>{% endif %}</td>
+  <td>{{ t['customer_name'] }}</td><td>{{ t['updated_at'] }}</td>
+  <td>{% if t['status']=='open' %}<span class="tag warn">{{ _('Open') }}</span>{% else %}<span class="tag ok">{{ _('Closed') }}</span>{% endif %}</td>
+  {% if my_rank >= 3 %}<td><form class="inline" method="post" action="{{ url_for('ticket_delete', tid=t['id']) }}" data-confirm="{{ _('Delete this ticket and its whole conversation? This cannot be undone.') }}">{{ csrf() }}<button class="btn danger sm">{{ _('Delete') }}</button></form></td>{% endif %}</tr>{% endfor %}
+</table></div>
+{% else %}<div class="card empty">{{ _('No tickets here.') }}</div>{% endif %}
+<script>document.querySelectorAll('form[data-confirm]').forEach(function(f){f.addEventListener('submit',function(e){if(!confirm(f.getAttribute('data-confirm')))e.preventDefault();});});</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Team performance') }}{% endblock %}
+{% block content %}
+{{ admin_nav('performance') }}
+<h1>{{ _('Team performance') }}</h1>
+<p class="muted">{{ _('Replies, closed tickets and order updates of your support team. Give a warning when something is wrong.') }}</p>
+{% if rows %}<div class="table-wrap"><table>
+  <tr><th>{{ _('Member') }}</th><th>{{ _('Replies (7 days / all)') }}</th><th>{{ _('Tickets closed') }}</th><th>{{ _('Order updates (7 days / all)') }}</th><th>{{ _('Last active') }}</th><th>{{ _('Warnings') }}</th><th></th></tr>
+  {% for u in rows %}<tr>
+  <td>{{ u['name'] }} <span class="tag {{ 'warn' if u['is_admin'] else '' }}">{{ role_label(u) }}</span></td>
+  <td>{{ u['replies7'] }} / {{ u['replies'] }}</td><td>{{ u['closed'] }}</td><td>{{ u['updates7'] }} / {{ u['updates'] }}</td>
+  <td>{{ u['last_active'] or '—' }}</td><td>{% if u['warns'] %}<span class="tag bad">{{ u['warns'] }}</span>{% else %}0{% endif %}</td>
+  <td>{% if can_warn(me, u) %}<details><summary>{{ _('Warn') }}</summary>
+    <form method="post" action="{{ url_for('user_warn', uid=u['id']) }}">{{ csrf() }}<input type="hidden" name="back" value="/admin/performance">
+      <input name="reason" maxlength="300" placeholder="{{ _('Reason') }}" required style="margin:6px 0"><button class="btn pink sm">{{ _('Send warning') }}</button></form></details>{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="card empty">{{ _('No team members to show yet. Promote customers to Call center from the Users page.') }}</div>{% endif %}
+{% endblock %}

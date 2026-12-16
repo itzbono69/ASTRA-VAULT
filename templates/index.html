@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% from "_macros.html" import thumb with context %}
+{% block title %}{{ _('Store') }}{% endblock %}
+{% block content %}
+{% if not term and not cat %}
+<section class="hero">
+  <div>
+    <span class="kicker">{{ _('Your Digital Hub') }}</span>
+    <h1><span class="glow">ASTRA VAULT</span></h1>
+    <p class="lead">{{ _('Games, subscriptions, Discord products and digital items. Order in a few clicks, and our team delivers it to you on Discord.') }}</p>
+    <div class="cta"><a class="btn" href="#store">{{ _('Browse the store') }}</a><a class="btn ghost" href="{{ url_for('ticket_new') }}">{{ _('Open a ticket') }}</a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><img src="{{ url_for('static', filename='logo.svg') }}" alt=""><i class="px a"></i><i class="px b"></i><i class="px c"></i><i class="px d"></i></div>
+</section>
+<div class="tiles">
+  <div class="card tile"><span class="num">01</span><h3>{{ _('Pick and order') }}</h3><p>{{ _('Choose a game, subscription or digital item, then send your Discord username.') }}</p></div>
+  <div class="card tile"><span class="num">02</span><h3>{{ _('Track every step') }}</h3><p>{{ _('Follow your order from Pending to Delivered, with a notification at every change.') }}</p></div>
+  <div class="card tile"><span class="num">03</span><h3>{{ _('Real support') }}</h3><p>{{ _('Open a ticket and let us take care of the rest. A real team answers it.') }}</p></div>
+  <div class="card tile"><span class="num">04</span><h3>{{ _('Delivered on Discord') }}</h3><p>{{ _('We deliver straight to your Discord account. No extra apps needed.') }}</p></div>
+</div>
+{% endif %}
+<div id="store" class="row spread" style="margin-bottom:14px">
+  <div class="section-title" style="margin:0"><span class="kicker">{{ _('Shop') }}</span><h2>{{ _('The store') }}</h2></div>
+  <form class="search" method="get">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<input name="q" value="{{ term }}" placeholder="{{ _('Search the store') }}" aria-label="{{ _('Search') }}"><button class="btn">{{ _('Search') }}</button></form>
+</div>
+<div class="subnav">
+  <a class="{{ 'on' if not cat }}" href="{{ url_for('index', q=term or None) }}#store">{{ _('All') }}</a>
+  {% for c in cats %}<a class="{{ 'on' if cat==c['id'] }}" href="{{ url_for('index', cat=c['id'], q=term or None) }}#store">{{ loc(c, 'name_en', 'name_ar') }}</a>{% endfor %}
+</div>
+{% if products %}
+<div class="grid">
+  {% for p in products %}
+  <a class="card product" href="{{ url_for('product', pid=p['id']) }}">
+    {{ thumb(p) }}
+    <div class="body"><h3>{{ loc(p, 'name', 'name_ar') }}</h3>
+      <div class="row spread"><span class="price">{{ p['price']|money }} {{ currency }}</span>
+      {% if p['kind']=='product' and p['stock'] < 1 %}<span class="tag bad">{{ _('Sold out') }}</span>
+      {% elif p['kind']=='product' and p['stock'] <= 5 %}<span class="tag warn">{{ p['stock'] }} {{ _('left') }}</span>
+      {% else %}<span class="tag">{{ _('Available') }}</span>{% endif %}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<div class="card empty">{% if term %}{{ _('No results for') }} “{{ term }}”.{% else %}{{ _('Nothing here yet. New listings will show up as soon as the team adds them.') }}{% endif %}</div>{% endif %}
+{% if not term and not cat %}
+<div class="band"><h2>{{ _('Need help with an order?') }}</h2><p class="muted">{{ _('Open a ticket and let us take care of the rest.') }}</p><a class="btn pink" href="{{ url_for('ticket_new') }}">{{ _('Open a ticket') }}</a></div>
+{% endif %}
+{% endblock %}

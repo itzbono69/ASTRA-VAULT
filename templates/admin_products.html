@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf with context %}
+{% block title %}{{ _('Listings') }}{% endblock %}
+{% block content %}
+{{ admin_nav('products') }}
+<div class="row spread"><h1>{{ _('Products and subscriptions') }}</h1><a class="btn" href="{{ url_for('product_new') }}">{{ _('New listing') }}</a></div>
+{% if products %}<div class="table-wrap"><table>
+  <tr><th>{{ _('Name') }}</th><th>{{ _('Category') }}</th><th>{{ _('Type') }}</th><th>{{ _('Price') }}</th><th>{{ _('Stock') }}</th><th>{{ _('Visibility') }}</th><th></th></tr>
+  {% for p in products %}<tr><td>{{ p['name'] }}</td><td>{{ p['cat_ar'] if (lang=='ar' and p['cat_ar']) else p['cat_en'] }}</td>
+  <td>{{ _('Unlimited') if p['kind']=='service' else _('Limited stock') }}</td><td>{{ p['price']|money }}</td>
+  <td>{% if p['kind']=='service' %}—{% elif p['stock']<1 %}<span class="tag bad">{{ _('Sold out') }}</span>{% else %}{{ p['stock'] }}{% endif %}</td>
+  <td>{% if p['active'] %}<span class="tag ok">{{ _('Live') }}</span>{% else %}<span class="tag">{{ _('Hidden') }}</span>{% endif %}</td>
+  <td class="row"><a class="btn ghost sm" href="{{ url_for('product_edit', pid=p['id']) }}">{{ _('Edit') }}</a>
+    <form class="inline" method="post" action="{{ url_for('product_toggle', pid=p['id']) }}">{{ csrf() }}<button class="btn ghost sm">{{ _('Hide') if p['active'] else _('Show') }}</button></form>
+    {% if can('products_delete') %}<form class="inline" method="post" action="{{ url_for('product_delete', pid=p['id']) }}" onsubmit="return confirm('{{ _('Delete this listing from the store? This cannot be undone.') }}')">{{ csrf() }}<button class="btn danger sm">{{ _('Delete') }}</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="card empty">{{ _('Nothing listed yet.') }}</div>{% endif %}
+{% endblock %}

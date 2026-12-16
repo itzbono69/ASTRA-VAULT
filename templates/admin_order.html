@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav, csrf, status_tag with context %}
+{% block title %}{{ _('Order') }} #{{ o['id'] }}{% endblock %}
+{% block content %}
+{{ admin_nav('orders') }}
+<div class="row spread"><h1>{{ _('Order') }} #{{ o['id'] }} {{ status_tag(o['status']) }}</h1><a href="{{ url_for('admin_orders') }}">{{ _('All orders') }}</a></div>
+<div class="card">{% include "_timeline.html" %}</div>
+{% if can('orders_edit') %}
+<form method="post" action="{{ url_for('admin_order_status', oid=o['id']) }}" class="card row" style="margin-top:14px">{{ csrf() }}
+  <label for="status" style="margin:0">{{ _('Reactivate order as') if o['status']=='cancelled' else _('Update status') }}</label>
+  <select id="status" name="status" style="width:auto">{% for k, v in STATUSES %}{% if not (o['status']=='cancelled' and k=='cancelled') %}<option value="{{ k }}" {{ 'selected' if k==o['status'] }}>{{ v }}</option>{% endif %}{% endfor %}</select>
+  <button class="btn">{{ _('Save') }}</button>
+  <span class="muted small">{{ _('The customer is notified of every status change. Cancelling returns limited stock.') }}</span>
+</form>
+<details class="card" style="margin-top:14px"><summary>{{ _('Edit order details') }}</summary>
+<form method="post" action="{{ url_for('admin_order_details', oid=o['id']) }}">{{ csrf() }}
+  {% for d in o|details %}<label for="d_{{ loop.index0 }}">{{ d['label_ar'] if lang=='ar' else d['label_en'] }}</label><input id="d_{{ loop.index0 }}" name="d_{{ loop.index0 }}" value="{{ d['value'] }}">{% endfor %}
+  <p><button class="btn">{{ _('Save details') }}</button></p>
+</form></details>
+{% endif %}
+<div class="two" style="margin-top:14px">
+  <div class="card"><b>{{ _('Customer') }}</b><p style="margin:8px 0 0">{{ customer['name'] }}<br>{{ customer['email'] }}</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+    {% for d in o|details %}<div><span class="muted">{{ d['label_ar'] if lang=='ar' else d['label_en'] }}:</span> <b>{{ d['value'] }}</b></div>{% endfor %}
+    {% if can('customers') %}<p style="margin:12px 0 0"><a class="btn ghost sm" href="{{ url_for('admin_message', uid=customer['id']) }}">{{ _('Message customer') }}</a></p>{% endif %}</div>
+  <div class="card"><b>{{ _('Related tickets') }}</b>
+    {% if tickets %}<ul style="margin:8px 0 0;padding-inline-start:20px">{% for t in tickets %}<li><a href="{{ url_for('ticket_view', tid=t['id']) }}">{{ t['subject'] }}</a> ({{ _('open') if t['status']=='open' else _('closed') }})</li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin:8px 0 0">{{ _('None.') }}</p>{% endif %}</div>
+</div>
+<h2>{{ _('Items') }}</h2>
+<div class="table-wrap"><table>
+  <tr><th>{{ _('Item') }}</th><th>{{ _('Price') }}</th><th>{{ _('Qty') }}</th><th>{{ _('Total') }}</th></tr>
+  {% for it in items %}<tr><td>{{ it['product_name'] }}</td><td>{{ it['unit_price']|money }}</td><td>{{ it['qty'] }}</td><td>{{ (it['unit_price']*it['qty'])|money }}</td></tr>{% endfor %}
+  <tr><td colspan="3"><b>{{ _('Total') }}</b></td><td><b class="price">{{ o['total']|money }} {{ currency }}</b></td></tr>
+</table></div>
+{% endblock %}

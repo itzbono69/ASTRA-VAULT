@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block title %}{{ _('Notifications') }}{% endblock %}
+{% block content %}
+<div class="row spread"><h1>{{ _('Notifications') }}</h1>
+  <form method="post" action="{{ url_for('notifications_read_all') }}">{{ csrf() }}<button class="btn ghost sm">{{ _('Mark all as read') }}</button></form></div>
+{% if items %}
+<div class="table-wrap"><table>
+  {% for n in items %}<tr class="{{ 'unread' if not n['is_read'] }}"><td><a href="{{ url_for('notification_open', nid=n['id']) }}">{{ tr_dyn(n['text']) }}</a></td><td class="muted small">{{ n['created_at'] }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="card empty">{{ _('No notifications yet.') }}</div>{% endif %}
+{% endblock %}

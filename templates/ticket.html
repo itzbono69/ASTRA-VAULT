@@ -1,0 +1,107 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block title %}{{ _('Ticket') }} #{{ t['id'] }}{% endblock %}
+{% block content %}
+<div class="row spread"><h1>{{ t['subject'] }}</h1>
+  <a href="{{ url_for('staff_tickets') if (can('tickets') and t['user_id'] != me['id']) else url_for('my_tickets') }}">{{ _('Back to list') }}</a></div>
+<div class="card row spread">
+  <div class="small muted">{{ _('Ticket') }} #{{ t['id'] }} · {{ _('Customer') }}: {{ t['customer_name'] }}{% if can('tickets') %} ({{ t['customer_email'] }}){% endif %}
+    {% if t['order_id'] %} · {{ _('Order') }} #{{ t['order_id'] }} ({{ STATUS_LABELS[t['order_status']] }}){% if can('orders') %} <a href="{{ url_for('admin_order', oid=t['order_id']) }}">{{ _('View') }}</a>{% endif %}{% endif %}</div>
+  <div class="row">
+    <span class="live" id="live" title="{{ _('Live chat') }}"><i></i>{{ _('Live') }}</span>
+    {% if t['status']=='open' %}<span class="tag warn">{{ _('Open') }}</span>{% else %}<span class="tag ok">{{ _('Closed') }}</span>{% endif %}
+    {% if t['status']=='open' %}
+    <form class="inline" method="post" action="{{ url_for('ticket_status', tid=t['id']) }}">{{ csrf() }}<button class="btn ghost sm">{{ _('Close ticket') }}</button></form>
+    {% elif my_rank >= 3 %}
+    <form class="inline" method="post" action="{{ url_for('ticket_status', tid=t['id']) }}">{{ csrf() }}<button class="btn ghost sm">{{ _('Reopen') }}</button></form>
+    {% endif %}
+    {% if my_rank >= 3 %}
+    <form class="inline" method="post" action="{{ url_for('ticket_delete', tid=t['id']) }}" data-confirm="{{ _('Delete this ticket and its whole conversation? This cannot be undone.') }}">{{ csrf() }}<button class="btn danger sm">{{ _('Delete ticket') }}</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="chat" id="chat" data-poll="{{ url_for('ticket_poll', tid=t['id']) }}" data-send="{{ url_for('ticket_send', tid=t['id']) }}"
+     data-last="{{ last_id }}" data-status="{{ t['status'] }}" data-list="{{ url_for('staff_tickets') if my_rank >= 2 else url_for('my_tickets') }}">
+  <div class="thread" id="thread" aria-live="polite">
+    {% for m in msgs %}
+    <div class="msg {{ 'mine' if m['sender_id']==me['id'] else 'theirs' }}" data-id="{{ m['id'] }}">
+      <div class="who">{{ m['name'] }}{% if m['is_manager'] %} <span class="tag manager">{{ _('Vault Master') }}</span>{% elif m['is_admin'] %} <span class="tag">{{ _('Admin') }}</span>{% elif m['is_agent'] or m['role_id'] %} <span class="tag">{{ _('Support') }}</span>{% endif %} · {{ m['created_at'] }}</div>
+      <p>{{ m['body'] }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% if t['status']=='open' %}
+  <form method="post" class="composer" id="composer">{{ csrf() }}
+    <textarea id="body" name="body" required maxlength="2000" rows="1" placeholder="{{ _('Type a message…') }}" aria-label="{{ _('Your reply') }}"></textarea>
+    <button class="btn" id="sendbtn">{{ _('Send') }}</button>
+  </form>
+  <p class="small muted" id="hint" style="margin:6px 0 0">{{ _('Enter to send · Shift+Enter for a new line') }}</p>
+  {% else %}<p class="muted">{{ _('This ticket is closed. Only an Admin can reopen it.') }}</p>{% endif %}
+</div>
+
+{% if can('tickets') %}
+<h2>{{ _('Activity log') }}</h2>
+{% if logs %}<div class="table-wrap"><table>
+  <tr><th>{{ _('When') }}</th><th>{{ _('Who') }}</th><th>{{ _('Action') }}</th><th>{{ _('Details') }}</th></tr>
+  {% for l in logs %}<tr><td>{{ l['created_at'] }}</td><td>{{ l['name'] }}</td><td>{{ LOG_LABELS.get(l['action'], l['action']) }}</td><td class="muted">{{ tr_dyn(l['detail']) }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">{{ _('No log entries yet.') }}</p>{% endif %}
+{% endif %}
+
+<script>
+(function(){
+  document.querySelectorAll('form[data-confirm]').forEach(function(f){
+    f.addEventListener('submit',function(e){ if(!confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });
+  });
+  var chat=document.getElementById('chat'), thread=document.getElementById('thread');
+  var last=parseInt(chat.dataset.last,10)||0, status=chat.dataset.status, busy=false, seen={};
+  thread.querySelectorAll('.msg').forEach(function(n){seen[n.dataset.id]=1;});
+  function bottom(force){
+    var near=thread.scrollHeight-thread.scrollTop-thread.clientHeight<140;
+    if(force||near) thread.scrollTop=thread.scrollHeight;
+  }
+  function draw(m){
+    if(seen[m.id]) return; seen[m.id]=1; if(m.id>last) last=m.id;
+    var d=document.createElement('div'); d.className='msg '+(m.mine?'mine':'theirs'); d.dataset.id=m.id;
+    var w=document.createElement('div'); w.className='who'; w.appendChild(document.createTextNode(m.name));
+    if(m.badge){ w.appendChild(document.createTextNode(' ')); var b=document.createElement('span'); b.className='tag'+(m.badge_cls?' '+m.badge_cls:''); b.textContent=m.badge; w.appendChild(b); }
+    w.appendChild(document.createTextNode(' · '+m.at));
+    var p=document.createElement('p'); p.textContent=m.body;
+    d.appendChild(w); d.appendChild(p); thread.appendChild(d);
+  }
+  bottom(true);
+  function poll(){
+    if(busy||document.hidden) return; busy=true;
+    fetch(chat.dataset.poll+'?after='+last,{credentials:'same-origin',cache:'no-store'}).then(function(r){
+      if(r.status===404){ location.href=chat.dataset.list; return null; }
+      return r.ok?r.json():null;
+    }).then(function(d){
+      busy=false; if(!d) return;
+      var stick=thread.scrollHeight-thread.scrollTop-thread.clientHeight<140;
+      d.messages.forEach(draw); if(d.messages.length) bottom(stick);
+      if(d.status!==status){ location.reload(); }
+    }).catch(function(){ busy=false; });
+  }
+  setInterval(poll,2500);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll(); });
+  var form=document.getElementById('composer');
+  if(form){
+    var ta=document.getElementById('body'), btn=document.getElementById('sendbtn');
+    function grow(){ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,160)+'px'; }
+    ta.addEventListener('input',grow);
+    function send(){
+      var text=ta.value.trim(); if(!text||btn.disabled) return;
+      btn.disabled=true;
+      fetch(chat.dataset.send,{method:'POST',credentials:'same-origin',body:new FormData(form)}).then(function(r){
+        return r.json().then(function(d){return {ok:r.ok,d:d};});
+      }).then(function(x){
+        btn.disabled=false;
+        if(x.ok){ draw(x.d.message); ta.value=''; grow(); bottom(true); ta.focus(); }
+        else { alert(x.d.error||'Error'); if(x.d.status&&x.d.status!=='open') location.reload(); }
+      }).catch(function(){ btn.disabled=false; form.submit(); });
+    }
+    form.addEventListener('submit',function(e){ e.preventDefault(); send(); });
+    ta.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); send(); } });
+  }
+})();
+</script>
+{% endblock %}

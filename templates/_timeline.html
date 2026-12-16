@@ -1,0 +1,8 @@
+{% if o['status'] == 'cancelled' %}
+  <p style="margin:0"><span class="tag bad">{{ _('This order was cancelled') }}</span> <span class="muted small">{{ events.get('cancelled','') }}</span></p>
+{% else %}
+  {% set idx = FLOW.index(o['status']) %}
+  <ol class="steps">
+    {% for s in FLOW %}<li style="--i:{{ loop.index0 }}" class="{{ 'done' if loop.index0 <= idx }} {{ 'current' if loop.index0 == idx }}">{{ STATUS_LABELS[s] }}<small>{{ events.get(s, '') }}</small></li>{% endfor %}
+  </ol>
+{% endif %}

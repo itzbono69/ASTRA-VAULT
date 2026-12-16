@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ASTRA VAULT">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CF2E4"/><stop offset="1" stop-color="#0A8F96"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="#06121A"/>
+  <path d="M32 7 53 19.5v25L32 57 11 44.5v-25z" fill="#0E2230" stroke="url(#g)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 17 36 28 47 32 36 36 32 47 28 36 17 32 28 28z" fill="#FFB547"/>
+  <circle cx="32" cy="32" r="3.2" fill="#06121A"/>
+  <circle cx="49" cy="15" r="2" fill="#7CF2E4"/><circle cx="14" cy="50" r="1.6" fill="#FFB547"/>
+</svg>

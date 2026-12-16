@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import admin_nav with context %}
+{% block title %}{{ _('Ticket logs') }}{% endblock %}
+{% block content %}
+{{ admin_nav('logs') }}
+<div class="row spread"><h1>{{ _('Ticket activity log') }}</h1>
+  <form class="search" method="get"><input name="ticket" value="{{ tid }}" placeholder="{{ _('Ticket number (optional)') }}" inputmode="numeric" aria-label="{{ _('Ticket number') }}"><button class="btn">{{ _('Filter') }}</button></form></div>
+{% if rows %}<div class="table-wrap"><table>
+  <tr><th>{{ _('When') }}</th><th>{{ _('Ticket') }}</th><th>{{ _('Who') }}</th><th>{{ _('Action') }}</th><th>{{ _('Details') }}</th></tr>
+  {% for l in rows %}<tr><td>{{ l['created_at'] }}</td><td><a href="{{ url_for('ticket_view', tid=l['ticket_id']) }}">#{{ l['ticket_id'] }}</a> <span class="muted small">{{ l['subject'] }}</span></td>
+  <td>{{ l['actor'] }}</td><td>{{ LOG_LABELS.get(l['action'], l['action']) }}</td><td class="muted">{{ tr_dyn(l['detail']) }}</td></tr>{% endfor %}
+</table></div><p class="muted small">{{ _('Showing the latest 300 events.') }}</p>
+{% else %}<div class="card empty">{{ _('No activity yet.') }}</div>{% endif %}
+{% endblock %}

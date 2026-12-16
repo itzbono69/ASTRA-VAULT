@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}
+{% block title %}{{ _('Log in') }}{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{{ csrf() }}
+  <h1>{{ _('Log in') }}</h1><input type="hidden" name="next" value="{{ next }}">
+  <label for="email">{{ _('Email') }}</label><input id="email" type="email" name="email" required autofocus>
+  <label for="password">{{ _('Password') }}</label><input id="password" type="password" name="password" required>
+  <p><button class="btn">{{ _('Log in') }}</button></p>
+  <p class="muted small">{{ _('No account yet?') }} <a href="{{ url_for('register') }}">{{ _('Sign up') }}</a></p>
+</form>
+{% endblock %}

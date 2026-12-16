@@ -1,0 +1,24 @@
+{% macro status_tag(s) %}<span class="tag {{ {'pending':'warn','confirmed':'','delivered':'ok','cancelled':'bad'}[s] }}">{{ STATUS_LABELS[s] }}</span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token }}">{% endmacro %}
+{% macro thumb(p) %}<div class="thumb">{% if p['image_url'] %}<img src="{{ p['image_url'] }}" alt="" loading="lazy">{% else %}{{ p['name'][:1] }}{% endif %}</div>{% endmacro %}
+{% macro fields_form(fields) %}
+{% for f in fields %}
+  <label for="f_{{ f['fkey'] }}">{{ loc(f, 'label_en', 'label_ar') }}</label>
+  {% if f['input'] == 'textarea' %}<textarea id="f_{{ f['fkey'] }}" name="f_{{ f['fkey'] }}" maxlength="500" style="min-height:80px" {{ 'required' if f['required'] }}></textarea>
+  {% else %}<input id="f_{{ f['fkey'] }}" name="f_{{ f['fkey'] }}" maxlength="200" {{ 'required' if f['required'] }} {% if f['fkey']=='discord' %}placeholder="astra_user" autocomplete="off"{% endif %}>{% endif %}
+{% endfor %}
+{% endmacro %}
+{% macro admin_nav(active) %}
+<div class="subnav">
+  {% if my_rank >= 3 %}<a class="{{ 'on' if active=='home' }}" href="{{ url_for('admin_home') }}">{{ _('Dashboard') }}</a>{% endif %}
+  {% if can('products') %}<a class="{{ 'on' if active=='products' }}" href="{{ url_for('admin_products') }}">{{ _('Listings') }}</a>{% endif %}
+  {% if can('orders') %}<a class="{{ 'on' if active=='orders' }}" href="{{ url_for('admin_orders') }}">{{ _('Orders') }}</a>{% endif %}
+  {% if can('tickets') %}<a class="{{ 'on' if active=='tickets' }}" href="{{ url_for('staff_tickets') }}">{{ _('Tickets') }}</a>{% endif %}
+  {% if can('customers') %}<a class="{{ 'on' if active=='users' }}" href="{{ url_for('admin_users') }}">{{ _('Users') }}</a>{% endif %}
+  {% if can('performance') %}<a class="{{ 'on' if active=='performance' }}" href="{{ url_for('admin_performance') }}">{{ _('Team performance') }}</a>{% endif %}
+  {% if can('logs') %}<a class="{{ 'on' if active=='logs' }}" href="{{ url_for('admin_logs') }}">{{ _('Ticket logs') }}</a>{% endif %}
+  {% if can('categories') %}<a class="{{ 'on' if active=='categories' }}" href="{{ url_for('admin_categories') }}">{{ _('Categories') }}</a>{% endif %}
+  {% if can('fields') %}<a class="{{ 'on' if active=='fields' }}" href="{{ url_for('admin_fields') }}">{{ _('Customer info') }}</a>{% endif %}
+  {% if can('roles') %}<a class="{{ 'on' if active=='roles' }}" href="{{ url_for('admin_roles') }}">{{ _('Ranks') }}</a>{% endif %}
+</div>
+{% endmacro %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('About') }}{% endblock %}
+{% block content %}
+<span class="kicker">{{ _('About') }}</span>
+<h1><span class="glow">ASTRA VAULT</span></h1>
+<p class="lead">{{ _('ASTRA VAULT is a Discord store for games, subscriptions, Discord products and digital items. This website is where you order, follow your order, and get help from our team.') }}</p>
+<div class="tiles">
+  <div class="card tile"><h3>{{ _('Games') }}</h3><p>{{ _('Game keys and game-related items.') }}</p></div>
+  <div class="card tile"><h3>{{ _('Subscriptions') }}</h3><p>{{ _('Subscriptions you can order directly with your Discord username.') }}</p></div>
+  <div class="card tile"><h3>{{ _('Discord Products') }}</h3><p>{{ _('Products and services for your Discord server or account.') }}</p></div>
+  <div class="card tile"><h3>{{ _('Digital Items') }}</h3><p>{{ _('Other digital items delivered to you on Discord.') }}</p></div>
+</div>
+<h2>{{ _('How it works') }}</h2>
+<div class="tiles">
+  <div class="card tile"><span class="num">01</span><h3>{{ _('Choose') }}</h3><p>{{ _('Pick a listing. Items with limited stock go to your cart, unlimited ones are ordered directly from their page.') }}</p></div>
+  <div class="card tile"><span class="num">02</span><h3>{{ _('Order') }}</h3><p>{{ _('Send your Discord username and any details we ask for. Your order starts as Pending.') }}</p></div>
+  <div class="card tile"><span class="num">03</span><h3>{{ _('Get it on Discord') }}</h3><p>{{ _('Our team confirms your order with you on Discord and delivers it. Every status change reaches you as a notification.') }}</p></div>
+</div>
+<h2 id="faq">{{ _('FAQ') }}</h2>
+<div class="faq">
+  <details><summary>{{ _('Do I need an account?') }}</summary><p>{{ _('Yes. An account lets you track your orders, get notifications and open tickets.') }}</p></details>
+  <details><summary>{{ _('How will I receive my order?') }}</summary><p>{{ _('On Discord. Our team contacts you using the username you entered, so double-check it before you order.') }}</p></details>
+  <details><summary>{{ _('Can I cancel an order?') }}</summary><p>{{ _('Yes, while it is still Pending, from My orders. After it is confirmed, open a ticket and we will help.') }}</p></details>
+  <details><summary>{{ _('How do I get help?') }}</summary><p>{{ _('Open a ticket from My tickets. A team member replies and you get a notification.') }}</p></details>
+  <details><summary>{{ _('Which languages does the site support?') }}</summary><p>{{ _('English and Arabic. Switch language from the top bar.') }}</p></details>
+</div>
+<div class="band"><h2>{{ _('Ready to level up?') }}</h2><a class="btn" href="{{ url_for('index') }}#store">{{ _('Browse the store') }}</a></div>
+{% endblock %}
